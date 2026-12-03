@@ -1,4 +1,4 @@
-// Đọc dữ liệu đăng ký vị trí luân phiên (VTLP) từ Google Sheets cho trang speakathon.html.
+// Đọc dữ liệu đăng ký vị trí luân phiên (VTLP) từ Google Sheets cho shdk.html và speakathon.html.
 // File Google Sheets phải được chia sẻ "Bất kỳ ai có đường liên kết đều xem được".
 
 const SPREADSHEET_ID = "19jFvmINyEMWujq8KCeglK4FzcKCaogv9oxCKIGIp4ls";
@@ -74,6 +74,8 @@ function rowsToMeetings(rows) {
 	const ahcounters = findRow(rows, /^Đếm từ thừa/i);
 	const grammarians = findRow(rows, /^Soát lỗi ngữ pháp/i);
 	const gamers = findRow(rows, /^Quản trò/i);
+	const topicmasters = findRow(rows, /^Điều phối Phản ứng nhanh/i);
+	const evatopicmasters = findRow(rows, /^Đánh giá cho các phần trả lời phản ứng nhanh/i);
 
 	const speakerRows = [];
 	const evaRows = [];
@@ -99,6 +101,8 @@ function rowsToMeetings(rows) {
 			ahcounter: cell(ahcounters, col),
 			grammarian: cell(grammarians, col),
 			gamer: cell(gamers, col),
+			topicmaster: cell(topicmasters, col),
+			evatopicmaster: cell(evatopicmasters, col),
 			speeches: speakerRows.map((sr, i) => ({
 				speaker: cell(sr, col),
 				eva: cell(evaRows[i], col),
@@ -122,8 +126,28 @@ async function getAllMeetings() {
 	return [...byNumber.values()].sort((a, b) => a.number - b.number);
 }
 
-// Buổi có chủ đề chứa "speakathon" (không phân biệt hoa thường) và số SHĐK lớn nhất.
-function findLatestSpeakathon(meetings) {
-	const list = meetings.filter((m) => /speakathon/i.test(m.subject));
-	return list.length ? list[list.length - 1] : null;
+function isSpeakathon(meeting) {
+	return /speakathon/i.test(meeting.subject);
+}
+
+// "dd/MM/yyyy" -> Date (null nếu không hợp lệ).
+function parseMeetingDate(str) {
+	const m = (str || "").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+	return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+}
+
+// Buổi có ngày gần hôm nay nhất; nếu không đọc được ngày thì lấy buổi cuối danh sách.
+function findClosestMeeting(meetings, now = new Date()) {
+	let best = null;
+	let bestDiff = Infinity;
+	for (const m of meetings) {
+		const d = parseMeetingDate(m.date);
+		if (!d) continue;
+		const diff = Math.abs(d - now);
+		if (diff < bestDiff) {
+			bestDiff = diff;
+			best = m;
+		}
+	}
+	return best || meetings[meetings.length - 1] || null;
 }

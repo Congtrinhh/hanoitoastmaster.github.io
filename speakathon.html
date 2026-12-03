@@ -240,7 +240,7 @@
 							id="btn-refresh"
 							class="btn btn-sm btn-primary"
 							data-bs-toggle="tooltip"
-							title="Tải lại dữ liệu từ Google Sheet (Đăng ký VTLP) cho buổi SHĐK đang chọn. Các ô có dữ liệu trên sheet sẽ bị ghi đè; Dự án và Tên bài nói giữ nguyên."
+							title="Tải lại dữ liệu từ Google Sheet (Đăng ký VTLP) cho buổi SHĐK đang chọn. Người nói, người đánh giá lấy đúng theo sheet; các vị trí khác chỉ ghi đè khi sheet có dữ liệu; Dự án và Tên bài nói giữ nguyên."
 						>
 							Làm mới
 						</button>
@@ -340,295 +340,33 @@
 			integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
 			crossorigin="anonymous"
 		></script>
-		<script src="speakathon.js"></script>
+		<script src="vtlp.js"></script>
+		<script src="meeting-form.js"></script>
 		<script>
-			// ===== Cấu hình thời lượng (phút) =====
-			const START_TIME = "18:55";
-			const DEFAULT_SPEECH_COUNT = 6;
-			const DURATIONS = {
-				game: 10,
-				opening: 5,
-				speechEach: 8, // 7' thuyết trình + 1' chuyển tiếp
-				speechWrapUp: 5, // đánh giá thời gian, từ thừa, ngữ pháp + bình chọn
-				teabreak: 10,
-				vpm1: 5,
-				evaEach: 4, // 3' đánh giá + 1' chuyển tiếp
-				evaWrapUp: 5,
-				break: 5,
-				ge: 5,
-				vpm2: 5,
-				closing: 9,
-				end: 3,
-			};
-			const STORAGE_KEY = "speakathon";
-			const FIELDS = ["subject", "tod", "gamer", "timer", "ahcounter", "grammarian", "ge"];
-
-			let meetings = [];
-			let state = emptyState(DEFAULT_SPEECH_COUNT);
-
-			function emptySpeech() {
-				return { speaker: "", eva: "", project: "", title: "" };
-			}
-
-			function emptyState(speechCount) {
-				const s = { meeting: "", number: "" };
-				FIELDS.forEach((f) => (s[f] = ""));
-				s.speeches = Array.from({ length: speechCount }, emptySpeech);
-				return s;
-			}
-
-			function escapeHtml(str) {
-				return String(str ?? "").replace(
-					/[&<>"']/g,
-					(c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
-				);
-			}
-
-			function save() {
-				try {
-					localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-				} catch (e) {}
-			}
-
-			function loadSaved() {
-				try {
-					const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
-					if (s && Array.isArray(s.speeches)) return s;
-				} catch (e) {}
-				return null;
-			}
-
-			// ===== Hiển thị bảng kịch bản =====
-			function addMinutes(hhmm, minutes) {
-				const [h, m] = hhmm.split(":").map(Number);
-				const total = h * 60 + m + minutes;
-				return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-			}
-
-			function renderTimes() {
-				const n = state.speeches.length;
-				const slots = [
-					["game", DURATIONS.game],
-					["opening", DURATIONS.opening],
-					["speeches", n * DURATIONS.speechEach + DURATIONS.speechWrapUp],
-					["teabreak", DURATIONS.teabreak],
-					["vpm1", DURATIONS.vpm1],
-					["evaluations", n * DURATIONS.evaEach + DURATIONS.evaWrapUp],
-					["break", DURATIONS.break],
-					["ge", DURATIONS.ge],
-					["vpm2", DURATIONS.vpm2],
-					["closing", DURATIONS.closing],
-					["end", DURATIONS.end],
-				];
-				let t = START_TIME;
-				for (const [slot, minutes] of slots) {
-					const end = addMinutes(t, minutes);
-					document.querySelector(`[data-slot="${slot}"]`).innerHTML = `${t} - ${end}<br />(${minutes}&#39;)`;
-					t = end;
-				}
-			}
-
-			function renderTable() {
-				document.querySelectorAll("[data-bind]").forEach((el) => {
-					el.textContent = state[el.dataset.bind] || "";
-				});
-
-				const sp = state.speeches;
-				document.getElementById("roles-speakers").innerHTML = sp.length
-					? sp
-							.map(
-								(s, i) =>
-									`- Speaker ${i + 1} / Người thuyết trình ${i + 1}: ${escapeHtml(s.speaker)}<br />`,
-							)
-							.join("")
-					: "";
-				document.getElementById("pairs").innerHTML = sp
-					.map((s, i) => `S${i + 1}-E${i + 1}: ${escapeHtml(s.speaker)} - ${escapeHtml(s.eva)}<br />`)
-					.join("");
-				document.getElementById("speech-list").innerHTML = sp
-					.map(
-						(s, i) =>
-							`- Thuyết trình ${i + 1}: ${escapeHtml(s.project)}<br />` +
-							`Tên bài nói: ${escapeHtml(s.title)}<br /><br />`,
-					)
-					.join("");
-				document.getElementById("eva-list").innerHTML = sp
-					.map((s, i) => `- Đánh giá phần thuyết trình ${i + 1}: ${escapeHtml(s.eva)}<br />`)
-					.join("");
-
-				renderTimes();
-				document.title = `Kịch bản Speakathon ${state.number || ""}`.trim();
-			}
-
-			// ===== Form =====
-			function renderSpeechInputs() {
-				const container = document.getElementById("speech-inputs");
-				container.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
-					bootstrap.Tooltip.getInstance(el)?.dispose();
-				});
-				container.innerHTML = state.speeches
-					.map(
-						(s, i) => `
-					<div class="speech-block" data-index="${i}">
-						<div class="d-flex justify-content-between align-items-center">
-							<span class="fw-bold text-primary">Bài nói ${i + 1}</span>
-							<button type="button" class="btn btn-sm btn-link text-danger p-0" data-action="remove"
-								data-bs-toggle="tooltip" title="Xoá bài nói ${i + 1} khỏi danh sách.">Xoá</button>
-						</div>
-						<div class="row">
-							<div class="form-group col">
-								<label class="fw-bold">Người nói ${i + 1}</label>
-								<input type="text" class="form-control form-control-sm" data-speech="speaker" value="${escapeHtml(s.speaker)}" />
-							</div>
-							<div class="form-group col">
-								<label class="fw-bold">Người đánh giá ${i + 1}</label>
-								<input type="text" class="form-control form-control-sm" data-speech="eva" value="${escapeHtml(s.eva)}" />
-							</div>
-						</div>
-						<div class="form-group">
-							<label class="fw-bold">Dự án</label>
-							<textarea class="form-control" rows="1" data-speech="project">${escapeHtml(s.project)}</textarea>
-						</div>
-						<div class="form-group">
-							<label class="fw-bold">Tên bài nói</label>
-							<textarea class="form-control" rows="1" data-speech="title">${escapeHtml(s.title)}</textarea>
-						</div>
-					</div>`,
-					)
-					.join("");
-				initTooltips(container);
-			}
-
-			function renderForm() {
-				FIELDS.forEach((f) => (document.querySelector(`[data-field="${f}"]`).value = state[f] || ""));
-				renderSpeechInputs();
-			}
-
-			function renderAll() {
-				renderForm();
-				renderTable();
-				save();
-			}
-
-			function initTooltips(root = document) {
-				root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
-					new bootstrap.Tooltip(el, { trigger: "hover" });
-				});
-			}
-
-			// ===== Dữ liệu từ Google Sheet =====
-			function selectedMeeting() {
-				const label = document.getElementById("select-number").value;
-				return meetings.find((m) => m.label === label) || null;
-			}
-
-			function applyMeeting(m) {
-				if (!m) return;
-				state.meeting = m.label;
-				state.number = String(m.number);
-				FIELDS.forEach((f) => {
-					if (m[f]) state[f] = m[f];
-				});
-				while (state.speeches.length < m.speeches.length) state.speeches.push(emptySpeech());
-				m.speeches.forEach((s, i) => {
-					if (s.speaker) state.speeches[i].speaker = s.speaker;
-					if (s.eva) state.speeches[i].eva = s.eva;
-				});
-				renderAll();
-			}
-
-			function setStatus(text) {
-				document.getElementById("load-status").textContent = text;
-			}
-
-			async function loadMeetings() {
-				setStatus("Đang tải dữ liệu từ Google Sheet...");
-				meetings = await getAllMeetings();
-				const select = document.getElementById("select-number");
-				select.innerHTML = "";
-				meetings.forEach((m) => {
-					const opt = document.createElement("option");
-					opt.value = m.label;
-					opt.textContent = [m.label, m.date, m.subject].filter(Boolean).join(" - ");
-					select.appendChild(opt);
-				});
-				setStatus(
-					meetings.length
-						? `Đã tải ${meetings.length} buổi từ sheet: ${getSheetNames().join(", ")}.`
-						: "Không tải được dữ liệu từ Google Sheet.",
-				);
-			}
-
-			async function onRefresh() {
-				const current = document.getElementById("select-number").value;
-				await loadMeetings();
-				if (current) document.getElementById("select-number").value = current;
-				applyMeeting(selectedMeeting());
-			}
-
-			function onClear() {
-				const keep = { meeting: state.meeting, number: state.number };
-				state = { ...emptyState(state.speeches.length), ...keep };
-				renderAll();
-			}
-
-			// ===== Khởi tạo =====
-			document.addEventListener("DOMContentLoaded", async () => {
-				initTooltips();
-
-				document.querySelectorAll("[data-field]").forEach((el) => {
-					el.addEventListener("input", () => {
-						state[el.dataset.field] = el.value;
-						renderTable();
-						save();
-					});
-				});
-
-				const speechInputs = document.getElementById("speech-inputs");
-				speechInputs.addEventListener("input", (e) => {
-					const block = e.target.closest("[data-index]");
-					if (!block || !e.target.dataset.speech) return;
-					state.speeches[+block.dataset.index][e.target.dataset.speech] = e.target.value;
-					renderTable();
-					save();
-				});
-				speechInputs.addEventListener("click", (e) => {
-					const btn = e.target.closest('[data-action="remove"]');
-					if (!btn) return;
-					const i = +btn.closest("[data-index]").dataset.index;
-					bootstrap.Tooltip.getInstance(btn)?.dispose();
-					state.speeches.splice(i, 1);
-					renderAll();
-				});
-
-				document.getElementById("btn-add").addEventListener("click", () => {
-					state.speeches.push(emptySpeech());
-					renderAll();
-					const blocks = speechInputs.querySelectorAll(".speech-block");
-					blocks[blocks.length - 1]?.querySelector("input")?.focus();
-				});
-				document.getElementById("btn-refresh").addEventListener("click", onRefresh);
-				document.getElementById("btn-clear").addEventListener("click", onClear);
-				document.getElementById("btn-print").addEventListener("click", () => window.print());
-				document.getElementById("select-number").addEventListener("change", () => {
-					state = emptyState(DEFAULT_SPEECH_COUNT);
-					applyMeeting(selectedMeeting());
-				});
-
-				const saved = loadSaved();
-				if (saved) state = { ...emptyState(0), ...saved };
-				renderAll();
-
-				await loadMeetings();
-				const select = document.getElementById("select-number");
-				const target = findLatestSpeakathon(meetings) || meetings[meetings.length - 1];
-				if (!target) return;
-				select.value = target.label;
-				// Nếu dữ liệu đã lưu thuộc đúng buổi này thì giữ nguyên, ngược lại lấy từ sheet.
-				if (!saved || saved.meeting !== target.label) {
-					state = emptyState(DEFAULT_SPEECH_COUNT);
-					applyMeeting(target);
-				}
+			initMeetingForm({
+				storageKey: "speakathon",
+				fields: ["subject", "tod", "gamer", "timer", "ahcounter", "grammarian", "ge"],
+				defaultSpeechCount: 6,
+				minSpeeches: 2,
+				startTime: "18:55",
+				titlePrefix: "Kịch bản Speakathon",
+				// Thời lượng (phút); n = số bài nói.
+				slots: (n) => [
+					["game", 10],
+					["opening", 5],
+					["speeches", n * 8 + 5], // 7' nói + 1' chuyển tiếp mỗi bài; 5' tổng kết, bình chọn
+					["teabreak", 10],
+					["vpm1", 5],
+					["evaluations", n * 4 + 5], // 3' đánh giá + 1' chuyển tiếp mỗi bài; 5' tổng kết, bình chọn
+					["break", 5],
+					["ge", 5],
+					["vpm2", 5],
+					["closing", 9],
+					["end", 3],
+				],
+				// Chỉ hiển thị các buổi Speakathon; mặc định buổi có số SHĐK lớn nhất.
+				filterMeetings: (list) => list.filter(isSpeakathon),
+				pickDefault: (list) => list[list.length - 1] || null,
 			});
 		</script>
 	</body>
