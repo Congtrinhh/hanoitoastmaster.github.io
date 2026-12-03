@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="vi">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Kịch bản Speakathon</title>
+		<style type="text/css" media="print">
+			@page {
+				size: auto;
+				margin: 4mm;
+			}
+
+			@media print {
+				body {
+					visibility: hidden;
+				}
+
+				#print-area {
+					visibility: visible;
+					position: absolute;
+					left: 0;
+					top: 0;
+				}
+			}
+		</style>
+		<style>
+			body {
+				padding: 8px 8px;
+			}
+
+			#title {
+				text-align: center;
+				color: #004165;
+			}
+
+			a:link {
+				color: #004165;
+				background-color: transparent;
+				text-decoration: none;
+			}
+
+			.table,
+			tr,
+			td {
+				border: 1px solid black;
+				border-collapse: collapse;
+				font-size: 10px;
+				line-height: normal;
+			}
+
+			.table {
+				border: 1px solid black;
+			}
+
+			.table-bordered > tbody > tr > td {
+				border: 1px solid black;
+			}
+
+			.time {
+				width: 15%;
+			}
+
+			.content {
+				width: 60%;
+			}
+
+			.pic {
+				width: 25%;
+			}
+
+			.speech-block {
+				border-top: 1px dashed #ccc;
+				padding-top: 8px;
+				margin-top: 8px;
+			}
+		</style>
+		<link
+			href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+			rel="stylesheet"
+			integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+			crossorigin="anonymous"
+		/>
+	</head>
+
+	<body>
+		<div class="row">
+			<div id="print-area" class="col">
+				<h5 id="title">
+					<b
+						>KỊCH BẢN CHƯƠNG TRÌNH<br />SINH HOẠT ĐỊNH KỲ <span data-bind="number"></span><br /><span
+							data-bind="subject"
+						></span
+					></b>
+				</h5>
+				<table id="table" class="table table-sm table-bordered">
+					<tr>
+						<td rowspan="4">
+							<img src="www/logo_toastmasters.png" width="64" />
+							<img src="www/logo_hanoitoastmasters.jpg" width="48" style="border-radius: 2px" />
+							<br /><br />
+							<h6>Hanoi Toastmasters</h6>
+							Sinh hoạt vào thứ 5, tuần thứ 1 và thứ 3 hàng tháng<br />
+							Từ 19h đến 21h30<br />
+							Địa chỉ: Co:Lab - 74 Nguyễn Văn Tuyết, Hà Nội
+						</td>
+						<td class="time"><b>Thời gian</b></td>
+						<td class="content"><b>Nội dung</b></td>
+						<td class="pic"><b>Phụ trách</b></td>
+					</tr>
+					<tr>
+						<td class="time" data-slot="game"></td>
+						<td class="content">Trò chơi khởi động</td>
+						<td class="pic"><span data-bind="gamer"></span></td>
+					</tr>
+					<tr>
+						<td class="time" rowspan="2" data-slot="opening"></td>
+						<td class="content">Phát biểu mở đầu chương trình<br />Giới thiệu Toastmaster of the day</td>
+						<td class="pic">Quý Công</td>
+					</tr>
+					<tr>
+						<td class="time">
+							Giới thiệu các vị trí luân phiên:<br />
+							<span id="roles-speakers"></span>
+							-----------------<br />
+							- Timer / Người kiểm soát thời gian: <span data-bind="timer"></span><br />
+							- Ah-Counter / Người đếm từ thừa: <span data-bind="ahcounter"></span><br />
+							- Grammarian / Người sửa lỗi ngữ pháp: <span data-bind="grammarian"></span><br />
+						</td>
+						<td class="pic">
+							ToD: <span data-bind="tod"></span><br />
+							Timer: <span data-bind="timer"></span><br />
+							AhCounter: <span data-bind="ahcounter"></span><br />
+							Grammarian: <span data-bind="grammarian"></span><br />
+							<span id="pairs"></span>
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<b>Chủ tịch</b> <br />Quý Công<br /><br />
+							<b>Phó chủ tịch đào tạo (VPE)</b><br />Tiến Đạt<br /><br />
+							<b>Phó chủ tịch Thành viên (VPM)</b><br />Thu Hiền<br /><br />
+							<b>Phó chủ tịch Quan hệ công chúng (VPPR) </b><br />Hương Giang<br /><br />
+							<b>Thư ký (Secretary)</b><br />Duy Chiến<br /><br />
+							<b>Thủ quỹ (Treasurer)</b><br />Hoà Vũ<br /><br />
+							<b>Hậu cần (SaA - Sergeant at Arms)</b><br />Thảo Vy
+						</td>
+						<td class="time" data-slot="speeches"></td>
+						<td class="content">
+							Thuyết trình chuẩn bị trước<br />
+							<span id="speech-list"></span>
+							- Đánh giá về thời gian, từ thừa và ngữ pháp<br />
+							- Bình chọn Bài thuyết trình được yêu thích
+						</td>
+						<td class="pic">
+							ToD: <span data-bind="tod"></span><br />
+							Ban đánh giá: <br />
+							Timer: <span data-bind="timer"></span><br />
+							Ahcounter: <span data-bind="ahcounter"></span><br />
+							Grammarian: <span data-bind="grammarian"></span><br />
+							Khán giả
+						</td>
+					</tr>
+					<tr>
+						<td rowspan="3">
+							<b>Sứ mệnh của CLB</b> <br />
+							Chúng tôi cung cấp trải nghiệm học tập chung tích cực và khích lệ mà ở đó, mỗi thành viên có
+							cơ hội phát triển kĩ năng giao tiếp, kĩ năng lãnh đạo, từ đó thúc đẩy sự tự tin và sự trưởng
+							thành của mỗi hội viên.
+						</td>
+						<td class="time" data-slot="teabreak"></td>
+						<td class="content">Teabreak</td>
+						<td class="pic"></td>
+					</tr>
+					<tr>
+						<td class="time" data-slot="vpm1"></td>
+						<td class="content">VPM giao lưu khách mời</td>
+						<td class="pic">Thu Hiền</td>
+					</tr>
+					<tr>
+						<td class="time" data-slot="evaluations"></td>
+						<td class="content">
+							Đánh giá phần thuyết trình chuẩn bị trước<br />
+							<span id="eva-list"></span>
+							- Đánh giá thời gian, từ thừa và ngữ pháp<br />
+							- Bình chọn Bài đánh giá được yêu thích
+						</td>
+						<td class="pic">
+							ToD: <span data-bind="tod"></span><br />
+							Ban đánh giá:
+							<br />Timer: <span data-bind="timer"></span><br />
+							Ahcounter: <span data-bind="ahcounter"></span><br />
+							Grammarian: <span data-bind="grammarian"></span><br />
+							Khán giả
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<b>Fan Page của CLB:</b><br /><a href="https://www.fb.com/hanoi.toastmasters.club/"
+								>https://fb.com/hanoi.toastmasters.club/</a
+							>
+						</td>
+						<td class="time" data-slot="break"></td>
+						<td class="content">Nghỉ giải lao / Hoạt động kết nối</td>
+						<td class="pic"></td>
+					</tr>
+					<tr>
+						<td rowspan="4">
+							<img src="qr.jpg" width="100%" />
+							<div style="padding: 12px; font-size: 10px; font-weight: normal; text-align: center">
+								Nếu bạn là khách mời, hãy chuyển khoản 80.000 vnđ vào quỹ CLB nhé, xin cảm ơn.
+							</div>
+						</td>
+						<td class="time" data-slot="ge"></td>
+						<td class="content">Người đánh giá tổng quan GE</td>
+						<td class="pic"><span data-bind="ge"></span></td>
+					</tr>
+					<tr>
+						<td class="time" data-slot="vpm2"></td>
+						<td class="content">VPM giao lưu khách mời</td>
+						<td class="pic">Thu Hiền</td>
+					</tr>
+					<tr>
+						<td class="time" data-slot="closing"></td>
+						<td class="content">Tổng kết: <br />- Trao Bằng chứng nhận</td>
+						<td class="pic">ToD: <span data-bind="tod"></span><br />Chủ tịch: Quý Công</td>
+					</tr>
+					<tr>
+						<td class="time" data-slot="end"></td>
+						<td class="content">Kết thúc, chụp ảnh, giao lưu thành viên và khách mời tự do</td>
+						<td class="pic"></td>
+					</tr>
+				</table>
+			</div>
+			<div class="col pl-2">
+				<div class="card card-primary">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<h5 class="card-title">Sinh hoạt định kì - Speakathon</h5>
+						<button
+							type="button"
+							id="btn-refresh"
+							class="btn btn-sm btn-primary"
+							data-bs-toggle="tooltip"
+							title="Tải lại dữ liệu từ Google Sheet (Đăng ký VTLP) cho buổi SHĐK đang chọn. Các ô có dữ liệu trên sheet sẽ bị ghi đè; Dự án và Tên bài nói giữ nguyên."
+						>
+							Làm mới
+						</button>
+					</div>
+					<form onsubmit="return false">
+						<div class="card-body">
+							<div id="load-status" class="small text-muted mb-2"></div>
+							<div class="form-group">
+								<label class="fw-bold" for="select-number">Sinh hoạt định kì số</label>
+								<select class="form-control form-control-sm" id="select-number"></select>
+							</div>
+							<div class="form-group">
+								<label class="fw-bold" for="input-subject">Chủ đề</label>
+								<input type="text" class="form-control form-control-sm" id="input-subject" data-field="subject" />
+							</div>
+							<div class="form-group">
+								<label class="fw-bold" for="input-tod"
+									>Điều phối chương trình - Toastmasters of the Day (ToD)</label
+								>
+								<input type="text" class="form-control form-control-sm" id="input-tod" data-field="tod" />
+							</div>
+							<div class="row">
+								<div class="form-group col">
+									<label class="fw-bold" for="input-gamer">Quản trò</label>
+									<input type="text" class="form-control form-control-sm" id="input-gamer" data-field="gamer" />
+								</div>
+								<div class="form-group col">
+									<label class="fw-bold" for="input-timer">Quản lí thời gian - Timer</label>
+									<input type="text" class="form-control form-control-sm" id="input-timer" data-field="timer" />
+								</div>
+							</div>
+							<div class="row">
+								<div class="form-group col">
+									<label class="fw-bold" for="input-ahcounter">Đếm từ thừa - Ah Counter</label>
+									<input
+										type="text"
+										class="form-control form-control-sm"
+										id="input-ahcounter"
+										data-field="ahcounter"
+									/>
+								</div>
+								<div class="form-group col">
+									<label class="fw-bold" for="input-grammarian">Soát lỗi ngữ pháp - Grammarian</label>
+									<input
+										type="text"
+										class="form-control form-control-sm"
+										id="input-grammarian"
+										data-field="grammarian"
+									/>
+								</div>
+							</div>
+							<div class="form-group">
+								<label class="fw-bold" for="input-ge">Đánh giá tổng quát - General Evaluator (GE)</label>
+								<input type="text" class="form-control form-control-sm" id="input-ge" data-field="ge" />
+							</div>
+
+							<div id="speech-inputs"></div>
+
+							<button
+								type="button"
+								id="btn-add"
+								class="btn btn-sm btn-outline-primary mt-3"
+								data-bs-toggle="tooltip"
+								title="Thêm một bài nói mới vào cuối danh sách bài nói."
+							>
+								+ Thêm
+							</button>
+						</div>
+
+						<div class="card-footer">
+							<button
+								type="button"
+								id="btn-print"
+								class="btn btn-sm btn-primary"
+								data-bs-toggle="tooltip"
+								title="In kịch bản (phần bảng bên trái)."
+							>
+								In kịch bản
+							</button>
+							<button
+								type="button"
+								id="btn-clear"
+								class="btn btn-sm btn-outline-danger"
+								data-bs-toggle="tooltip"
+								title="Xoá trắng toàn bộ ô nhập trên form (không tải dữ liệu từ Google Sheet). Muốn lấy lại dữ liệu từ sheet, bấm Làm mới."
+							>
+								Làm trống bảng
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<script
+			src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+			integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+			crossorigin="anonymous"
+		></script>
+		<script src="speakathon.js"></script>
+		<script>
+			// ===== Cấu hình thời lượng (phút) =====
+			const START_TIME = "18:55";
+			const DEFAULT_SPEECH_COUNT = 6;
+			const DURATIONS = {
+				game: 10,
+				opening: 5,
+				speechEach: 8, // 7' thuyết trình + 1' chuyển tiếp
+				speechWrapUp: 5, // đánh giá thời gian, từ thừa, ngữ pháp + bình chọn
+				teabreak: 10,
+				vpm1: 5,
+				evaEach: 4, // 3' đánh giá + 1' chuyển tiếp
+				evaWrapUp: 5,
+				break: 5,
+				ge: 5,
+				vpm2: 5,
+				closing: 9,
+				end: 3,
+			};
+			const STORAGE_KEY = "speakathon";
+			const FIELDS = ["subject", "tod", "gamer", "timer", "ahcounter", "grammarian", "ge"];
+
+			let meetings = [];
+			let state = emptyState(DEFAULT_SPEECH_COUNT);
+
+			function emptySpeech() {
+				return { speaker: "", eva: "", project: "", title: "" };
+			}
+
+			function emptyState(speechCount) {
+				const s = { meeting: "", number: "" };
+				FIELDS.forEach((f) => (s[f] = ""));
+				s.speeches = Array.from({ length: speechCount }, emptySpeech);
+				return s;
+			}
+
+			function escapeHtml(str) {
+				return String(str ?? "").replace(
+					/[&<>"']/g,
+					(c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+				);
+			}
+
+			function save() {
+				try {
+					localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+				} catch (e) {}
+			}
+
+			function loadSaved() {
+				try {
+					const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+					if (s && Array.isArray(s.speeches)) return s;
+				} catch (e) {}
+				return null;
+			}
+
+			// ===== Hiển thị bảng kịch bản =====
+			function addMinutes(hhmm, minutes) {
+				const [h, m] = hhmm.split(":").map(Number);
+				const total = h * 60 + m + minutes;
+				return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+			}
+
+			function renderTimes() {
+				const n = state.speeches.length;
+				const slots = [
+					["game", DURATIONS.game],
+					["opening", DURATIONS.opening],
+					["speeches", n * DURATIONS.speechEach + DURATIONS.speechWrapUp],
+					["teabreak", DURATIONS.teabreak],
+					["vpm1", DURATIONS.vpm1],
+					["evaluations", n * DURATIONS.evaEach + DURATIONS.evaWrapUp],
+					["break", DURATIONS.break],
+					["ge", DURATIONS.ge],
+					["vpm2", DURATIONS.vpm2],
+					["closing", DURATIONS.closing],
+					["end", DURATIONS.end],
+				];
+				let t = START_TIME;
+				for (const [slot, minutes] of slots) {
+					const end = addMinutes(t, minutes);
+					document.querySelector(`[data-slot="${slot}"]`).innerHTML = `${t} - ${end}<br />(${minutes}&#39;)`;
+					t = end;
+				}
+			}
+
+			function renderTable() {
+				document.querySelectorAll("[data-bind]").forEach((el) => {
+					el.textContent = state[el.dataset.bind] || "";
+				});
+
+				const sp = state.speeches;
+				document.getElementById("roles-speakers").innerHTML = sp.length
+					? sp
+							.map(
+								(s, i) =>
+									`- Speaker ${i + 1} / Người thuyết trình ${i + 1}: ${escapeHtml(s.speaker)}<br />`,
+							)
+							.join("")
+					: "";
+				document.getElementById("pairs").innerHTML = sp
+					.map((s, i) => `S${i + 1}-E${i + 1}: ${escapeHtml(s.speaker)} - ${escapeHtml(s.eva)}<br />`)
+					.join("");
+				document.getElementById("speech-list").innerHTML = sp
+					.map(
+						(s, i) =>
+							`- Thuyết trình ${i + 1}: ${escapeHtml(s.project)}<br />` +
+							`Tên bài nói: ${escapeHtml(s.title)}<br /><br />`,
+					)
+					.join("");
+				document.getElementById("eva-list").innerHTML = sp
+					.map((s, i) => `- Đánh giá phần thuyết trình ${i + 1}: ${escapeHtml(s.eva)}<br />`)
+					.join("");
+
+				renderTimes();
+				document.title = `Kịch bản Speakathon ${state.number || ""}`.trim();
+			}
+
+			// ===== Form =====
+			function renderSpeechInputs() {
+				const container = document.getElementById("speech-inputs");
+				container.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+					bootstrap.Tooltip.getInstance(el)?.dispose();
+				});
+				container.innerHTML = state.speeches
+					.map(
+						(s, i) => `
+					<div class="speech-block" data-index="${i}">
+						<div class="d-flex justify-content-between align-items-center">
+							<span class="fw-bold text-primary">Bài nói ${i + 1}</span>
+							<button type="button" class="btn btn-sm btn-link text-danger p-0" data-action="remove"
+								data-bs-toggle="tooltip" title="Xoá bài nói ${i + 1} khỏi danh sách.">Xoá</button>
+						</div>
+						<div class="row">
+							<div class="form-group col">
+								<label class="fw-bold">Người nói ${i + 1}</label>
+								<input type="text" class="form-control form-control-sm" data-speech="speaker" value="${escapeHtml(s.speaker)}" />
+							</div>
+							<div class="form-group col">
+								<label class="fw-bold">Người đánh giá ${i + 1}</label>
+								<input type="text" class="form-control form-control-sm" data-speech="eva" value="${escapeHtml(s.eva)}" />
+							</div>
+						</div>
+						<div class="form-group">
+							<label class="fw-bold">Dự án</label>
+							<textarea class="form-control" rows="1" data-speech="project">${escapeHtml(s.project)}</textarea>
+						</div>
+						<div class="form-group">
+							<label class="fw-bold">Tên bài nói</label>
+							<textarea class="form-control" rows="1" data-speech="title">${escapeHtml(s.title)}</textarea>
+						</div>
+					</div>`,
+					)
+					.join("");
+				initTooltips(container);
+			}
+
+			function renderForm() {
+				FIELDS.forEach((f) => (document.querySelector(`[data-field="${f}"]`).value = state[f] || ""));
+				renderSpeechInputs();
+			}
+
+			function renderAll() {
+				renderForm();
+				renderTable();
+				save();
+			}
+
+			function initTooltips(root = document) {
+				root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+					new bootstrap.Tooltip(el, { trigger: "hover" });
+				});
+			}
+
+			// ===== Dữ liệu từ Google Sheet =====
+			function selectedMeeting() {
+				const label = document.getElementById("select-number").value;
+				return meetings.find((m) => m.label === label) || null;
+			}
+
+			function applyMeeting(m) {
+				if (!m) return;
+				state.meeting = m.label;
+				state.number = String(m.number);
+				FIELDS.forEach((f) => {
+					if (m[f]) state[f] = m[f];
+				});
+				while (state.speeches.length < m.speeches.length) state.speeches.push(emptySpeech());
+				m.speeches.forEach((s, i) => {
+					if (s.speaker) state.speeches[i].speaker = s.speaker;
+					if (s.eva) state.speeches[i].eva = s.eva;
+				});
+				renderAll();
+			}
+
+			function setStatus(text) {
+				document.getElementById("load-status").textContent = text;
+			}
+
+			async function loadMeetings() {
+				setStatus("Đang tải dữ liệu từ Google Sheet...");
+				meetings = await getAllMeetings();
+				const select = document.getElementById("select-number");
+				select.innerHTML = "";
+				meetings.forEach((m) => {
+					const opt = document.createElement("option");
+					opt.value = m.label;
+					opt.textContent = [m.label, m.date, m.subject].filter(Boolean).join(" - ");
+					select.appendChild(opt);
+				});
+				setStatus(
+					meetings.length
+						? `Đã tải ${meetings.length} buổi từ sheet: ${getSheetNames().join(", ")}.`
+						: "Không tải được dữ liệu từ Google Sheet.",
+				);
+			}
+
+			async function onRefresh() {
+				const current = document.getElementById("select-number").value;
+				await loadMeetings();
+				if (current) document.getElementById("select-number").value = current;
+				applyMeeting(selectedMeeting());
+			}
+
+			function onClear() {
+				const keep = { meeting: state.meeting, number: state.number };
+				state = { ...emptyState(state.speeches.length), ...keep };
+				renderAll();
+			}
+
+			// ===== Khởi tạo =====
+			document.addEventListener("DOMContentLoaded", async () => {
+				initTooltips();
+
+				document.querySelectorAll("[data-field]").forEach((el) => {
+					el.addEventListener("input", () => {
+						state[el.dataset.field] = el.value;
+						renderTable();
+						save();
+					});
+				});
+
+				const speechInputs = document.getElementById("speech-inputs");
+				speechInputs.addEventListener("input", (e) => {
+					const block = e.target.closest("[data-index]");
+					if (!block || !e.target.dataset.speech) return;
+					state.speeches[+block.dataset.index][e.target.dataset.speech] = e.target.value;
+					renderTable();
+					save();
+				});
+				speechInputs.addEventListener("click", (e) => {
+					const btn = e.target.closest('[data-action="remove"]');
+					if (!btn) return;
+					const i = +btn.closest("[data-index]").dataset.index;
+					bootstrap.Tooltip.getInstance(btn)?.dispose();
+					state.speeches.splice(i, 1);
+					renderAll();
+				});
+
+				document.getElementById("btn-add").addEventListener("click", () => {
+					state.speeches.push(emptySpeech());
+					renderAll();
+					const blocks = speechInputs.querySelectorAll(".speech-block");
+					blocks[blocks.length - 1]?.querySelector("input")?.focus();
+				});
+				document.getElementById("btn-refresh").addEventListener("click", onRefresh);
+				document.getElementById("btn-clear").addEventListener("click", onClear);
+				document.getElementById("btn-print").addEventListener("click", () => window.print());
+				document.getElementById("select-number").addEventListener("change", () => {
+					state = emptyState(DEFAULT_SPEECH_COUNT);
+					applyMeeting(selectedMeeting());
+				});
+
+				const saved = loadSaved();
+				if (saved) state = { ...emptyState(0), ...saved };
+				renderAll();
+
+				await loadMeetings();
+				const select = document.getElementById("select-number");
+				const target = findLatestSpeakathon(meetings) || meetings[meetings.length - 1];
+				if (!target) return;
+				select.value = target.label;
+				// Nếu dữ liệu đã lưu thuộc đúng buổi này thì giữ nguyên, ngược lại lấy từ sheet.
+				if (!saved || saved.meeting !== target.label) {
+					state = emptyState(DEFAULT_SPEECH_COUNT);
+					applyMeeting(target);
+				}
+			});
+		</script>
+	</body>
+</html>
