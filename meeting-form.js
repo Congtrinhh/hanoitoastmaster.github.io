@@ -146,7 +146,7 @@ function initMeetingForm(config) {
 				</div>
 				<div class="form-group">
 					<label class="fw-bold">Dự án</label>
-					<textarea class="form-control" rows="1" data-speech="project">${escapeHtml(s.project)}</textarea>
+					<textarea class="form-control" rows="3" data-speech="project">${escapeHtml(s.project)}</textarea>
 				</div>
 				<div class="form-group">
 					<label class="fw-bold">Tên bài nói</label>
