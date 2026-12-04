@@ -274,7 +274,12 @@ function initMeetingForm(config) {
 		});
 		document.getElementById("btn-refresh").addEventListener("click", onRefresh);
 		document.getElementById("btn-clear").addEventListener("click", onClear);
-		document.getElementById("btn-print").addEventListener("click", () => window.print());
+		document.getElementById("btn-print").addEventListener("click", (e) => {
+			// Ẩn tooltip của nút In trước khi in để nó không xuất hiện trong bản in.
+			bootstrap.Tooltip.getInstance(e.currentTarget)?.hide();
+			e.currentTarget.blur();
+			window.print();
+		});
 		select().addEventListener("change", () => {
 			state = emptyState(config.defaultSpeechCount);
 			applyMeeting(selectedMeeting());
