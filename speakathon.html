@@ -21,6 +21,48 @@
 					left: 0;
 					top: 0;
 				}
+
+				/* Cỡ chữ khi in: gấp 1.5 lần trên màn hình */
+				#print-area .table,
+				#print-area tr,
+				#print-area td,
+				#print-area .guest-note {
+					font-size: 15px !important;
+				}
+
+				#print-area #title {
+					font-size: 1.875rem;
+				}
+
+				#print-area h6 {
+					font-size: 1.2rem;
+				}
+
+				#print-area td {
+					overflow-wrap: anywhere;
+				}
+
+				/* Độ rộng cột khi in (chia cố định theo hàng đầu tiên của bảng) */
+				#print-area .table {
+					table-layout: fixed;
+					width: 100%;
+				}
+
+				#print-area tr:first-child > td:nth-child(1) {
+					width: 20%;
+				}
+
+				#print-area tr:first-child > td:nth-child(2) {
+					width: 14%;
+				}
+
+				#print-area tr:first-child > td:nth-child(3) {
+					width: 44%;
+				}
+
+				#print-area tr:first-child > td:nth-child(4) {
+					width: 22%;
+				}
 			}
 		</style>
 		<style>
@@ -206,7 +248,7 @@
 					<tr>
 						<td rowspan="4">
 							<img src="qr.jpg" width="100%" />
-							<div style="padding: 12px; font-size: 10px; font-weight: normal; text-align: center">
+							<div class="guest-note" style="padding: 12px; font-size: 10px; font-weight: normal; text-align: center">
 								Nếu bạn là khách mời, hãy chuyển khoản 80.000 vnđ vào quỹ CLB nhé, xin cảm ơn.
 							</div>
 						</td>
