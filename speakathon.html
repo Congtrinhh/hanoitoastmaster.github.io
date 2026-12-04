@@ -11,15 +11,25 @@
 			}
 
 			@media print {
-				body {
-					visibility: hidden;
+				/* Chỉ in bảng kịch bản; bỏ hẳn form khỏi bố cục để không sinh trang trắng */
+				/* Bỏ các khoảng trống thừa quanh bảng (có thể đẩy sang một trang trắng) */
+				body,
+				.row,
+				#print-area {
+					margin: 0 !important;
+					padding: 0 !important;
+				}
+
+				.no-print {
+					display: none !important;
 				}
 
 				#print-area {
-					visibility: visible;
-					position: absolute;
-					left: 0;
-					top: 0;
+					width: 100%;
+				}
+
+				#print-area .table {
+					margin-bottom: 0 !important;
 				}
 
 				/* Cỡ chữ khi in: gấp 1.5 lần trên màn hình */
@@ -273,7 +283,7 @@
 					</tr>
 				</table>
 			</div>
-			<div class="col pl-2">
+			<div class="col pl-2 no-print">
 				<div class="card card-primary">
 					<div class="card-header d-flex justify-content-between align-items-center">
 						<h5 class="card-title">Sinh hoạt định kì - Speakathon</h5>
