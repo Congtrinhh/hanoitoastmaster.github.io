@@ -1,0 +1,36 @@
+# Level 3 — the "intent" step: a structured idea that a person (or Claude) can implement.
+name: Feature idea
+description: Describe a change to the website. Add the label "claude-implement" when it's ready for Claude to build.
+labels: ["feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / goal
+      description: What should be better for members or guests, and why?
+      placeholder: "Ví dụ: Khi in kịch bản SHĐK, phần ghi chú phí khách bị tràn sang trang 2."
+    validations:
+      required: true
+  - type: dropdown
+    id: pages
+    attributes:
+      label: Pages affected
+      multiple: true
+      options: [index.html, shdk.html, speakathon.html, member.html, secret_santa.html, other]
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Done when (acceptance criteria)
+      description: Checkable statements. Claude turns these into tests where it can.
+      placeholder: |
+        - [ ] Printed agenda fits on one A4 page with 5 speeches
+        - [ ] Works on mobile Chrome
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope / constraints
+      placeholder: "Không đổi giao diện màn hình, chỉ bản in."

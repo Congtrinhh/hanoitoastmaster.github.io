@@ -1,0 +1,11 @@
+# Keep development-only files off the published GitHub Pages site.
+exclude:
+  - CLAUDE.md
+  - docs/
+  - tests/
+  - node_modules/
+  - package.json
+  - package-lock.json
+  - playwright.config.mjs
+  - playwright-report/
+  - test-results/
