@@ -1,0 +1,63 @@
+# Level 4 — after every production deploy, and every Monday, test the LIVE site with LIVE Google Sheets data.
+# On failure it opens an issue. Roll back by reverting the merge commit on main (see docs/AI_WORKFLOW.md),
+# or add the "claude-implement" label to the issue to have Claude investigate and propose a fix.
+name: Production check
+
+on:
+  workflow_run:
+    workflows: ["Deploy Jekyll with GitHub Pages dependencies preinstalled"]
+    types: [completed]
+  schedule:
+    - cron: "17 1 * * 1" # Monday 08:17 Hanoi time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+  issues: write
+
+jobs:
+  smoke-live:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Find the live URL
+        id: url
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          URL="${SITE_URL:-$(gh api repos/${{ github.repository }}/pages --jq .html_url)}"
+          echo "url=${URL%/}" >> "$GITHUB_OUTPUT"
+          echo "Testing $URL"
+      - name: Give the CDN a moment to serve the new version
+        if: github.event_name == 'workflow_run'
+        run: sleep 60
+      - name: Smoke tests against production
+        env:
+          BASE_URL: ${{ steps.url.outputs.url }}
+          LIVE_DATA: "1"
+        run: npm run test:e2e
+      - name: Open an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Production check failed ($(date -u +%Y-%m-%d))" \
+            --body "The live-site smoke tests failed.
+
+          - Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          - Trigger: ${{ github.event_name }}
+          - Commit on main: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+          **Roll back:** revert the last merge on main (see docs/AI_WORKFLOW.md → Rollback).
+          **Investigate with Claude:** add the label \`claude-implement\`."
